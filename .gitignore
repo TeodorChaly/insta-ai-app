@@ -1,0 +1,25 @@
+# Environment & secrets
+.env
+
+# Test data (real user data from API)
+test_data/
+
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+
+# Static cache (proxied images)
+static/
+
+# Claude Code
+.claude/
+
+# macOS
+.DS_Store

@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Insta Suite · Dating</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #08080f;
+      --bg2:      #0f0f1a;
+      --bg3:      #16162280;
+      --border:   rgba(255,255,255,.07);
+      --border2:  rgba(255,255,255,.13);
+      --text:     #eeeef5;
+      --muted:    #7b7a9d;
+      --blue:     #5b9cf6;
+      --purple:   #9d71ff;
+      --gold:     #f5a623;
+      --rose:     #fb7185;
+      --r:        12px;
+      --r-lg:     18px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Token field */
+
+    /* ══════════════════════════════════
+       SECTION TABS
+    ══════════════════════════════════ */
+    .section-tabs {
+      width: 100%;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      padding: 0 28px;
+      gap: 0;
+      justify-content: center;
+      position: relative;
+    }
+    .stab {
+      padding: 16px 28px;
+      font-size: .84rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      border-bottom: 2.5px solid transparent;
+      margin-bottom: -1px;
+      transition: all .2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .stab:hover { color: var(--text); }
+    .stab.active { color: var(--text); }
+    .stab.active.tab-basic      { border-bottom-color: var(--blue);   color: var(--blue); }
+    .stab.active.tab-premium    { border-bottom-color: var(--purple); color: var(--purple); }
+    .stab.active.tab-elite      { border-bottom-color: var(--gold);   color: var(--gold); }
+    .stab.active.tab-elite-plus { border-bottom-color: var(--rose);   color: var(--rose); }
+
+    .stab-icon {
+      width: 26px; height: 26px; border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .75rem;
+    }
+    .tab-basic      .stab-icon { background: rgba(91,156,246,.12); }
+    .tab-premium    .stab-icon { background: rgba(157,113,255,.12); }
+    .tab-elite      .stab-icon { background: rgba(245,166,35,.1); }
+    .tab-elite-plus .stab-icon { background: rgba(251,113,133,.1); }
+    .stab-name { font-size: .84rem; }
+    .stab-sub  { font-size: .66rem; color: var(--muted); font-weight: 400; }
+    .coming-pill {
+      font-size: .58rem; font-weight: 700; padding: 2px 7px;
+      border-radius: 20px; background: rgba(245,166,35,.1);
+      color: var(--gold); border: 1px solid rgba(245,166,35,.2);
+      letter-spacing: .06em; text-transform: uppercase;
+    }
+
+    /* ══════════════════════════════════
+       SECTION PANELS
+    ══════════════════════════════════ */
+    .section-panel { display: none; padding: 48px 28px 60px; width: 100%; }
+    .section-panel.active { display: flex; flex-direction: column; align-items: center; }
+
+    /* Search card */
+    .search-card {
+      width: 100%;
+      max-width: 580px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 28px 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Search alert */
+    #search-alert { width: 100%; max-width: 580px; }
+
+    /* Username row */
+    .username-row {
+      display: flex;
+      gap: 8px;
+    }
+    .username-row input {
+      flex: 1;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: var(--r);
+      padding: 12px 16px;
+      font-size: .88rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .username-row input::placeholder { color: var(--muted); }
+    .username-row input:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(157,113,255,.12);
+    }
+
+    /* Mode toggle */
+    .mtoggle {
+      display: inline-flex;
+      align-self: center;
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 3px;
+    }
+    .mtoggle-wrap {
+      display: flex;
+      justify-content: center;
+    }
+    .mbtn {
+      padding: 8px 16px;
+      border: none; border-radius: 9px;
+      font-size: .8rem; font-weight: 600;
+      cursor: pointer; background: transparent; color: var(--muted);
+      transition: all .2s; white-space: nowrap;
+    }
+    .mbtn.active {
+      background: rgba(255,255,255,.08);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,.4);
+    }
+    .panel-basic   .mbtn.active { color: var(--blue); }
+    .panel-premium .mbtn.active { color: var(--purple); }
+
+    /* Controls row */
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .ctrl-label { font-size: .72rem; color: var(--muted); }
+    select {
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: .82rem;
+      color: var(--text);
+      cursor: pointer;
+      outline: none;
+      transition: border-color .2s;
+    }
+    select:focus { border-color: var(--purple); }
+
+    /* Skip row */
+    .skip-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 14px;
+    }
+    .skip-inline span { font-size: .72rem; color: var(--muted); }
+    input[type=number] {
+      background: transparent; border: none;
+      color: var(--text); font-size: .82rem; font-weight: 700;
+      outline: none; width: 72px; text-align: right;
+    }
+
+    /* Action buttons */
+    .btn-basic {
+      padding: 11px 32px;
+      background: var(--blue); color: #fff;
+      border: none; border-radius: var(--r);
+      font-size: .88rem; font-weight: 700;
+      cursor: pointer; transition: all .22s;
+      box-shadow: 0 4px 18px rgba(91,156,246,.28);
+    }
+    .btn-basic:hover  { box-shadow: 0 6px 28px rgba(91,156,246,.42); }
+    .btn-premium {
+      padding: 11px 32px;
+      background: var(--purple); color: #fff;
+      border: none; border-radius: var(--r);
+      font-size: .88rem; font-weight: 700;
+      cursor: pointer; transition: all .22s;
+      box-shadow: 0 4px 18px rgba(157,113,255,.28);
+    }
+    .btn-premium:hover { box-shadow: 0 6px 28px rgba(157,113,255,.42); }
+    .btn-basic:active,
+    .btn-premium:active { transform: scale(.98); }
+    .btn-basic:disabled,
+    .btn-premium:disabled { opacity: .38; cursor: not-allowed; transform: none; }
+
+    /* ── Elite cards ── */
+    .elite-card {
+      background: var(--bg2); border: 1px solid rgba(245,166,35,.14);
+      border-radius: var(--r); padding: 18px;
+      animation: fadeUp .2s ease;
+      transition: border-color .18s, box-shadow .18s;
+    }
+    .elite-card:hover { border-color: rgba(245,166,35,.28); box-shadow: 0 4px 24px rgba(245,166,35,.06); }
+    .elite-card-top { display: flex; gap: 14px; align-items: flex-start; }
+    .elite-card-top img, .elite-card-top .elite-avatar {
+      width: 56px; height: 56px; border-radius: 50%; flex-shrink: 0;
+      object-fit: cover; border: 2px solid rgba(245,166,35,.22);
+    }
+    .elite-avatar {
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #b45309, #f5a623);
+      color: #fff; font-size: 1.15rem; font-weight: 800;
+    }
+    .elite-meta { flex: 1; min-width: 0; }
+    .elite-username { font-weight: 700; font-size: .94rem; }
+    .elite-fullname { font-size: .78rem; color: var(--muted); margin-top: 2px; }
+    .elite-link { font-size: .65rem; color: var(--purple); text-decoration: none; margin-top: 3px; display: inline-block; }
+    .elite-link:hover { text-decoration: underline; }
+    .elite-bio {
+      margin-top: 10px; font-size: .79rem; color: rgba(255,255,255,.68);
+      line-height: 1.55; padding: 10px 12px;
+      background: rgba(255,255,255,.03); border-radius: 8px;
+      border-left: 2px solid rgba(245,166,35,.28);
+    }
+    .elite-about-row { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
+    .elite-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: .68rem; padding: 3px 10px; border-radius: 20px;
+      background: rgba(255,255,255,.04); border: 1px solid var(--border2); color: var(--muted);
+    }
+    .elite-chip.gold { border-color: rgba(245,166,35,.25); color: #fcd34d; background: rgba(245,166,35,.06); }
+    .elite-photos {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 6px; margin-top: 12px;
+    }
+    .elite-photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; border: 1px solid var(--border2); }
+    .elite-photos-placeholder {
+      grid-column: span 4; display: flex; align-items: center; justify-content: center;
+      height: 80px; font-size: .76rem; color: var(--muted); gap: 7px;
+    }
+    .elite-skip { margin-top: 10px; padding: 9px 13px; background: rgba(255,255,255,.025); border: 1px solid var(--border2); border-radius: 8px; font-size: .76rem; color: var(--muted); }
+    .elite-popular { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; padding: 4px 10px; background: rgba(245,158,11,.07); border: 1px solid rgba(245,158,11,.18); border-radius: 6px; font-size: .7rem; color: #fbbf24; }
+    /* target about banner */
+    #target-about-banner {
+      display: none; align-items: center; gap: 12px;
+      padding: 12px 18px; margin-bottom: 14px;
+      background: rgba(245,166,35,.05); border: 1px solid rgba(245,166,35,.18);
+      border-radius: var(--r);
+    }
+    .tab-banner-text { font-size: .8rem; color: rgba(255,255,255,.6); line-height: 1.5; }
+    .tab-banner-text strong { color: var(--gold); }
+
+    /* ══════════════════════════════════
+       RESULTS AREA (shared)
+    ══════════════════════════════════ */
+    .results-wrap {
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 28px 60px;
+    }
+
+    /* Profile header */
+    #profile-header {
+      display: none; align-items: center; gap: 16px;
+      padding: 18px 22px;
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: var(--r-lg); margin-bottom: 14px;
+    }
+    #profile-header img {
+      width: 52px; height: 52px; border-radius: 50%;
+      object-fit: cover; flex-shrink: 0;
+      border: 1px solid var(--border2);
+    }
+    .ph-name  { font-weight: 700; font-size: .94rem; }
+    .ph-sub   { font-size: .76rem; color: var(--muted); margin-top: 2px; }
+    .ph-stats { font-size: .74rem; color: var(--muted); margin-top: 3px; }
+
+    /* Alerts */
+    .alert { padding: 11px 16px; border-radius: var(--r); font-size: .82rem; margin-bottom: 12px; line-height: 1.5; }
+    .alert.error   { background: rgba(239,68,68,.08);  color: #fca5a5; border: 1px solid rgba(239,68,68,.18); }
+    .alert.info    { background: rgba(91,156,246,.08); color: #93c5fd; border: 1px solid rgba(91,156,246,.18); }
+    .alert.success { background: rgba(34,197,94,.08);  color: #86efac; border: 1px solid rgba(34,197,94,.18); }
+
+    /* Filter panel */
+    #filter-panel {
+      display: none;
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: var(--r-lg); padding: 16px 20px; margin-bottom: 14px;
+    }
+    #filter-panel-elite {
+      background: var(--bg2); border: 1px solid rgba(245,166,35,.15);
+      border-radius: var(--r-lg); padding: 16px 20px; margin-top: 14px;
+    }
+    #filter-panel-ep {
+      background: var(--bg2); border: 1px solid rgba(251,113,133,.15);
+      border-radius: var(--r-lg); padding: 16px 20px; margin-top: 14px;
+    }
+
+    /* ── Tinder swipe UI ── */
+    .swipe-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 18px; padding: 20px 0 40px;
+    }
+    .swipe-counter {
+      font-size: .75rem; color: var(--muted); font-weight: 600; letter-spacing: .06em;
+    }
+    .swipe-stack {
+      position: relative; width: 380px; height: 580px;
+    }
+    /* ghost cards behind */
+    .swipe-stack .swipe-card-el:nth-child(2) {
+      transform: scale(.95) translateY(14px); z-index: 1; pointer-events: none;
+    }
+    .swipe-stack .swipe-card-el:nth-child(3) {
+      transform: scale(.90) translateY(28px); z-index: 0; pointer-events: none;
+    }
+    .swipe-card-el {
+      position: absolute; width: 100%; height: 100%;
+      border-radius: 20px; overflow: hidden;
+      background: var(--bg2); border: 1px solid var(--border2);
+      cursor: grab; user-select: none; z-index: 2;
+      will-change: transform; display: flex; flex-direction: column;
+    }
+    .swipe-card-el:active { cursor: grabbing; }
+    .swipe-card-el.fly-left {
+      transition: transform .42s ease, opacity .42s ease;
+      transform: translateX(-160%) rotate(-22deg) !important; opacity: 0;
+    }
+    .swipe-card-el.fly-right {
+      transition: transform .42s ease, opacity .42s ease;
+      transform: translateX(160%) rotate(22deg) !important; opacity: 0;
+    }
+    .swipe-card-el.snap-back {
+      transition: transform .3s cubic-bezier(.25,1.5,.5,1);
+      transform: none !important;
+    }
+    /* ── top: avatar + info ── */
+    .swipe-top {
+      display: flex; gap: 14px; padding: 16px 16px 12px; flex-shrink: 0;
+    }
+    .swipe-avatar {
+      width: 80px; height: 80px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+      border: 2px solid rgba(251,113,133,.3); background: var(--bg3);
+    }
+    .swipe-avatar-placeholder {
+      width: 80px; height: 80px; border-radius: 50%; flex-shrink: 0;
+      background: var(--bg3); display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; border: 2px solid var(--border2);
+    }
+    .swipe-info { flex: 1; min-width: 0; }
+    .swipe-name {
+      font-size: 1rem; font-weight: 700; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .swipe-username {
+      font-size: .71rem; color: var(--muted); margin-bottom: 7px; margin-top: 2px;
+    }
+    .swipe-chips {
+      display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;
+    }
+    .swipe-chip {
+      font-size: .65rem; padding: 2px 7px; border-radius: 20px;
+      border: 1px solid var(--border2); color: var(--muted);
+      background: rgba(255,255,255,.03);
+    }
+    .swipe-chip.rose { border-color: rgba(251,113,133,.3); color: #fda4af; background: rgba(251,113,133,.07); }
+    .swipe-chip.gold { border-color: rgba(245,166,35,.25); color: #fcd34d; background: rgba(245,166,35,.06); }
+    .swipe-bio {
+      font-size: .71rem; color: var(--muted); line-height: 1.4;
+      overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+    }
+    /* ── carousel ── */
+    .swipe-carousel {
+      flex: 1; position: relative; overflow: hidden;
+      border-top: 1px solid var(--border); background: #0a0a14; min-height: 0;
+    }
+    .swipe-carousel-track {
+      display: flex; height: 100%; transition: transform .28s ease;
+    }
+    .swipe-carousel-track img {
+      flex-shrink: 0; width: 100%; height: 100%; object-fit: cover; draggable: false;
+    }
+    .swipe-carousel-empty {
+      width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+      font-size: .75rem; color: var(--muted);
+    }
+    .swipe-carousel-btn {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      background: rgba(0,0,0,.55); border: none; color: #fff;
+      width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
+      font-size: .9rem; display: flex; align-items: center; justify-content: center;
+      transition: background .15s; z-index: 5;
+    }
+    .swipe-carousel-btn:hover { background: rgba(0,0,0,.8); }
+    .swipe-carousel-btn.prev { left: 8px; }
+    .swipe-carousel-btn.next { right: 8px; }
+    .swipe-carousel-dots {
+      position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 5px;
+    }
+    .swipe-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: rgba(255,255,255,.3);
+    }
+    .swipe-dot.active { background: #fff; }
+    /* like / nope overlays while dragging */
+    .swipe-overlay {
+      position: absolute; top: 22px; padding: 6px 14px;
+      border-radius: 8px; font-size: 1.3rem; font-weight: 900;
+      opacity: 0; transition: opacity .1s; pointer-events: none; z-index: 10;
+    }
+    .swipe-overlay.like  { left: 18px;  border: 3px solid #4ade80; color: #4ade80; transform: rotate(-15deg); }
+    .swipe-overlay.nope  { right: 18px; border: 3px solid #f87171; color: #f87171; transform: rotate(15deg); }
+    .swipe-actions {
+      display: flex; gap: 32px; align-items: center;
+    }
+    .swipe-btn {
+      width: 60px; height: 60px; border-radius: 50%; border: none; cursor: pointer;
+      font-size: 1.5rem; display: flex; align-items: center; justify-content: center;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .swipe-btn:hover { transform: scale(1.1); }
+    .swipe-btn:active { transform: scale(.95); }
+    .swipe-btn.nope { background: rgba(248,113,113,.12); color: #f87171; border: 2px solid rgba(248,113,113,.25); }
+    .swipe-btn.like { background: rgba(74,222,128,.12); color: #4ade80; border: 2px solid rgba(74,222,128,.25); }
+    .swipe-btn.undo { background: rgba(255,255,255,.05); color: var(--muted); border: 2px solid var(--border2); font-size: 1rem; width: 44px; height: 44px; }
+    .swipe-done {
+      text-align: center; padding: 60px 20px;
+    }
+    .swipe-done-icon { font-size: 3.5rem; margin-bottom: 16px; }
+    .swipe-done-title { font-size: 1.3rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .swipe-done-sub   { font-size: .82rem; color: var(--muted); }
+    .filter-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .filter-row:last-child { margin-bottom: 0; }
+    .filter-label { font-size: .63rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .09em; min-width: 90px; }
+    .filter-group { display: flex; gap: 5px; flex-wrap: wrap; }
+    .f-btn {
+      padding: 5px 11px; border-radius: 20px; font-size: .72rem; font-weight: 600;
+      border: 1px solid var(--border2); background: rgba(255,255,255,.03); color: var(--muted);
+      cursor: pointer; transition: all .15s;
+    }
+    .f-btn:hover { border-color: var(--purple); color: var(--text); }
+    .f-btn.active { border-color: var(--purple); background: rgba(157,113,255,.12); color: #c4b5fd; }
+    .f-btn.active.female { border-color: #db2777; background: rgba(219,39,119,.1);  color: #f9a8d4; }
+    .f-btn.active.male   { border-color: #3b82f6; background: rgba(59,130,246,.1);  color: #93c5fd; }
+    .slider-wrap { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 180px; }
+    input[type=range] { flex: 1; accent-color: var(--purple); height: 4px; }
+    .slider-val { font-size: .78rem; font-weight: 700; color: var(--purple); min-width: 38px; }
+    #filter-count { font-size: .7rem; color: var(--muted); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+
+    /* Pagination */
+    #pagination { display: none; justify-content: center; margin-top: 8px; margin-bottom: 6px; }
+    #page-info  { font-size: .76rem; color: var(--muted); background: var(--bg2); border: 1px solid var(--border); padding: 6px 16px; border-radius: 20px; }
+
+    /* Spinner */
+    .spinner { display: inline-block; width: 13px; height: 13px; border: 2px solid rgba(255,255,255,.15); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: middle; margin-right: 5px; }
+    .spinner-dark { border-color: var(--border2); border-top-color: var(--purple); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+    /* User cards */
+    #users-grid { display: flex; flex-direction: column; gap: 8px; }
+
+    .user-card {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 18px;
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: var(--r);
+      animation: fadeUp .2s ease;
+      transition: border-color .18s, box-shadow .18s;
+    }
+    .user-card:hover { border-color: var(--border2); box-shadow: 0 4px 22px rgba(0,0,0,.35); }
+    .user-card img, .user-avatar {
+      width: 50px; height: 50px; border-radius: 50%;
+      flex-shrink: 0; object-fit: cover; border: 1px solid var(--border2);
+    }
+    .user-avatar {
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #7c3aed, #db2777);
+      color: #fff; font-size: 1.1rem; font-weight: 800; border: none;
+    }
+    .user-info { flex: 1; min-width: 0; }
+    .user-name { font-weight: 700; font-size: .88rem; }
+    .user-full { font-size: .76rem; color: var(--muted); margin-top: 2px; }
+    .user-id   { font-size: .64rem; color: rgba(255,255,255,.18); margin-top: 3px; font-family: 'SF Mono', ui-monospace, monospace; }
+    .user-id a { color: var(--purple); text-decoration: none; }
+    .user-id a:hover { text-decoration: underline; }
+    .user-badges { display: flex; gap: 5px; margin-top: 7px; flex-wrap: wrap; }
+    .badge { font-size: .63rem; font-weight: 600; padding: 3px 8px; border-radius: 20px; display: inline-flex; align-items: center; gap: 3px; }
+    .badge.private    { background: rgba(245,158,11,.07); color: #fbbf24; border: 1px solid rgba(245,158,11,.18); }
+    .badge.public     { background: rgba(34,197,94,.07);  color: #4ade80; border: 1px solid rgba(34,197,94,.16); }
+    .badge.verified   { background: rgba(59,130,246,.07); color: #60a5fa; border: 1px solid rgba(59,130,246,.16); }
+    .badge.unverified { background: rgba(255,255,255,.03); color: var(--muted); border: 1px solid var(--border); }
+    .badge.female     { background: rgba(236,72,153,.07); color: #f472b6; border: 1px solid rgba(236,72,153,.16); }
+    .badge.male       { background: rgba(59,130,246,.07); color: #60a5fa; border: 1px solid rgba(59,130,246,.16); }
+    .badge.unknown-g  { background: rgba(255,255,255,.03); color: var(--muted); border: 1px solid var(--border); }
+    .badge.commercial { background: rgba(245,166,35,.07); color: #fbbf24; border: 1px solid rgba(245,166,35,.16); }
+    .confidence-bar-wrap { width: 100%; height: 3px; background: rgba(255,255,255,.06); border-radius: 4px; margin-top: 6px; overflow: hidden; }
+    .confidence-bar { height: 100%; border-radius: 4px; transition: width .6s ease; }
+    .confidence-bar.female   { background: linear-gradient(90deg, #ec4899, #a855f7); }
+    .confidence-bar.male     { background: linear-gradient(90deg, #3b82f6, #6366f1); }
+    .confidence-bar.unknown-g { background: var(--border2); }
+
+    /* Deep cards */
+    .deep-card { align-items: flex-start; }
+    .deep-card:hover { border-color: rgba(157,113,255,.22); }
+    .deep-info-box { margin-top: 10px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; width: 100%; }
+    .deep-info-row { display: flex; border-bottom: 1px solid rgba(255,255,255,.032); }
+    .deep-info-row:last-child { border-bottom: none; }
+    .deep-info-key {
+      padding: 6px 10px; background: rgba(255,255,255,.018); color: var(--muted);
+      font-family: 'SF Mono', ui-monospace, monospace; font-size: .65rem;
+      min-width: 160px; border-right: 1px solid rgba(255,255,255,.032);
+      display: flex; align-items: center; flex-shrink: 0;
+    }
+    .deep-info-val { padding: 6px 10px; color: var(--text); font-size: .76rem; flex: 1; word-break: break-word; line-height: 1.45; }
+    .deep-info-val.empty { color: rgba(255,255,255,.14); }
+    .deep-photos { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .deep-photos img { width: 106px; height: 106px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border2); }
+    .btn-photos {
+      margin-top: 8px; width: 100%; padding: 8px;
+      background: rgba(255,255,255,.03); border: 1px solid var(--border2);
+      border-radius: 8px; color: var(--muted);
+      font-size: .73rem; font-weight: 600; cursor: pointer; transition: all .2s;
+    }
+    .btn-photos:hover { border-color: var(--purple); color: var(--text); }
+  </style>
+</head>
+<body>
+
+<!-- ══ TOP BAR ══ -->
+
+<!-- ══ SECTION TABS ══ -->
+<nav class="section-tabs">
+  <button class="stab tab-basic active" onclick="switchSection('basic')">
+    <div class="stab-icon">🔍</div>
+    <div>
+      <div class="stab-name">Обычный</div>
+      <div class="stab-sub">Быстрый список</div>
+    </div>
+  </button>
+  <button class="stab tab-premium" onclick="switchSection('premium')">
+    <div class="stab-icon">⚡</div>
+    <div>
+      <div class="stab-name">Премиум</div>
+      <div class="stab-sub">Глубокое сканирование</div>
+    </div>
+  </button>
+  <button class="stab tab-elite" onclick="switchSection('elite')">
+    <div class="stab-icon">👑</div>
+    <div>
+      <div class="stab-name">Элитный</div>
+      <div class="stab-sub">AI-анализ</div>
+    </div>
+  </button>
+  <button class="stab tab-elite-plus" onclick="switchSection('elite-plus')">
+    <div class="stab-icon">💎</div>
+    <div>
+      <div class="stab-name">Элитный+</div>
+      <div class="stab-sub">Свайп · Тиндер</div>
+    </div>
+  </button>
+
+</nav>
+
+<!-- ══ SECTION: ОБЫЧНЫЙ ══ -->
+<div class="section-panel panel-basic active" id="panel-basic">
+  <div id="search-alert"></div>
+  <div class="search-card">
+    <div class="username-row">
+      <input type="text" id="username-input" placeholder="Username или ссылка: nasa / instagram.com/nasa"/>
+    </div>
+    <div class="mtoggle-wrap">
+      <div class="mtoggle">
+        <button class="mbtn active" id="btn-following-b" onclick="selectMode('following','b')">📤 Подписки</button>
+        <button class="mbtn"        id="btn-followers-b" onclick="selectMode('followers','b')">📥 Подписчики</button>
+        <button class="mbtn"        id="btn-suggested-b" onclick="selectMode('suggested','b')">✨ Похожие</button>
+      </div>
+    </div>
+    <div class="controls-row">
+      <span class="ctrl-label">Профилей:</span>
+      <select id="limit-basic">
+        <option value="5">5</option>
+        <option value="10">10</option>
+        <option value="25" selected>25</option>
+        <option value="50">50</option>
+        <option value="100">100</option>
+        <option value="200">200</option>
+      </select>
+      <button class="btn-basic" id="search-btn" onclick="doSearch(false)" style="margin-left:auto">Найти</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION: ПРЕМИУМ ══ -->
+<div class="section-panel panel-premium" id="panel-premium">
+  <div class="search-card">
+    <div class="username-row">
+      <input type="text" id="username-input-p" placeholder="Username или ссылка: nasa / instagram.com/nasa"/>
+    </div>
+    <div class="mtoggle-wrap">
+      <div class="mtoggle">
+        <button class="mbtn active" id="btn-following-p" onclick="selectMode('following','p')">📤 Подписки</button>
+        <button class="mbtn"        id="btn-followers-p" onclick="selectMode('followers','p')">📥 Подписчики</button>
+        <button class="mbtn"        id="btn-suggested-p" onclick="selectMode('suggested','p')">✨ Похожие</button>
+      </div>
+    </div>
+    <div class="controls-row">
+      <span class="ctrl-label">Профилей:</span>
+      <select id="limit-premium">
+        <option value="5">5</option>
+        <option value="10">10</option>
+        <option value="25" selected>25</option>
+        <option value="50">50</option>
+        <option value="100">100</option>
+        <option value="200">200</option>
+      </select>
+      <div class="skip-inline">
+        <span>Пропускать &gt;</span>
+        <input type="number" id="skip-followers" value="10000" min="0" step="1000"/>
+        <span>подписчиков</span>
+      </div>
+    </div>
+    <button class="btn-premium" id="deep-btn" onclick="doSearch(true)" style="width:100%">⚡ Глубокий поиск</button>
+  </div>
+</div>
+
+<!-- ══ SECTION: ЭЛИТНЫЙ ══ -->
+<div class="section-panel" id="panel-elite">
+  <div class="search-card" style="border-color:rgba(245,166,35,.2)">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+      <span style="font-size:1rem">👑</span>
+      <span style="font-size:.72rem;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.1em">Элитный режим</span>
+    </div>
+    <div class="username-row">
+      <input type="text" id="username-input-e" placeholder="Username или ссылка: nasa / instagram.com/nasa"/>
+    </div>
+    <div class="mtoggle-wrap">
+      <div class="mtoggle" style="border-color:rgba(245,166,35,.2)">
+        <button class="mbtn active" id="btn-following-e" onclick="selectMode('following','e')" style="--active-color:var(--gold)">📤 Подписки</button>
+        <button class="mbtn"        id="btn-followers-e" onclick="selectMode('followers','e')">📥 Подписчики</button>
+        <button class="mbtn"        id="btn-suggested-e" onclick="selectMode('suggested','e')">✨ Похожие</button>
+      </div>
+    </div>
+    <div class="controls-row">
+      <span class="ctrl-label">Профилей:</span>
+      <select id="limit-elite">
+        <option value="5">5</option>
+        <option value="10">10</option>
+        <option value="25" selected>25</option>
+        <option value="50">50</option>
+        <option value="100">100</option>
+      </select>
+      <div class="skip-inline">
+        <span>Пропускать &gt;</span>
+        <input type="number" id="skip-followers-e" value="10000" min="0" step="1000"/>
+        <span>подписчиков</span>
+      </div>
+    </div>
+    <button onclick="doSearchElite()" id="elite-btn"
+      style="width:100%;padding:12px;border:none;border-radius:var(--r);font-size:.88rem;font-weight:700;cursor:pointer;
+             background:linear-gradient(135deg,#b45309,#f5a623);color:#fff;
+             box-shadow:0 4px 18px rgba(245,166,35,.25);transition:all .22s">
+      👑 Элитный поиск
+    </button>
+  </div>
+
+  <!-- ── Фильтры Элитного поиска (всегда видны) ── -->
+  <div id="filter-panel-elite">
+    <div class="filter-row">
+      <span class="filter-label">Верификация</span>
+      <div class="filter-group">
+        <button class="f-btn active" onclick="setFilter('verified','all',this)">Все</button>
+        <button class="f-btn"        onclick="setFilter('verified','only',this)">✔ Верифицированные</button>
+        <button class="f-btn"        onclick="setFilter('verified','exclude',this)">Без верификации</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Приватность</span>
+      <div class="filter-group">
+        <button class="f-btn active" onclick="setFilter('privacy','all',this)">Все</button>
+        <button class="f-btn"        onclick="setFilter('privacy','private',this)">🔒 Приватные</button>
+        <button class="f-btn"        onclick="setFilter('privacy','public',this)">🌐 Открытые</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Пол</span>
+      <div class="filter-group">
+        <button class="f-btn active"  onclick="setFilter('gender','all',this)">Все</button>
+        <button class="f-btn female"  onclick="setFilter('gender','female',this)">♀ Девушки</button>
+        <button class="f-btn male"    onclick="setFilter('gender','male',this)">♂ Парни</button>
+        <button class="f-btn"         onclick="setFilter('gender','unknown',this)">? Неизвестно</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Коммерческие</span>
+      <div class="filter-group">
+        <button class="f-btn"        onclick="setFilter('commercial','all',this)">Все</button>
+        <button class="f-btn"        onclick="setFilter('commercial','only',this)">🏪 Только коммерческие</button>
+        <button class="f-btn active" onclick="setFilter('commercial','exclude',this)">🚫 Исключить</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Фото</span>
+      <div class="filter-group">
+        <button class="f-btn"        onclick="setFilter('hasPhotos','all',this)">Все</button>
+        <button class="f-btn active" onclick="setFilter('hasPhotos','only',this)">📷 Только с фото</button>
+      </div>
+    </div>
+    <div class="filter-row" id="country-filter-row-e">
+      <span class="filter-label">Страна</span>
+      <div class="filter-group">
+        <button class="f-btn active" onclick="toggleCountryFilter(false,this)">Все страны</button>
+        <button class="f-btn"        onclick="toggleCountryFilter(true,this)" id="country-btn-e">📍 Только моя страна</button>
+      </div>
+    </div>
+    <div class="filter-row" style="align-items:center">
+      <span class="filter-label">Макс. подписчики</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <input type="number" min="0" step="1000" placeholder="Без ограничений"
+          style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+                 color:var(--text);padding:6px 10px;font-size:.8rem;width:160px;outline:none"
+          value="10000" oninput="filters.maxFollowers=parseInt(this.value)||0;applyFilters()"/>
+      </div>
+    </div>
+    <div id="filter-count-elite"></div>
+  </div>
+</div>
+
+<!-- ══ SECTION: ЭЛИТНЫЙ+ (Тиндер-свайп) ══ -->
+<div class="section-panel" id="panel-elite-plus">
+  <div class="search-card" style="border-color:rgba(251,113,133,.2)">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+      <span style="font-size:1rem">💎</span>
+      <span style="font-size:.72rem;font-weight:700;color:var(--rose);text-transform:uppercase;letter-spacing:.1em">Элитный+ · Свайп</span>
+    </div>
+    <div class="username-row">
+      <input type="text" id="username-input-ep" placeholder="Username или ссылка: nasa / instagram.com/nasa"/>
+    </div>
+    <div class="mtoggle-wrap">
+      <div class="mtoggle" style="border-color:rgba(251,113,133,.2)">
+        <button class="mbtn active" id="btn-following-ep" onclick="selectMode('following','ep')">📤 Подписки</button>
+        <button class="mbtn"        id="btn-followers-ep" onclick="selectMode('followers','ep')">📥 Подписчики</button>
+        <button class="mbtn"        id="btn-suggested-ep" onclick="selectMode('suggested','ep')">✨ Похожие</button>
+      </div>
+    </div>
+    <div class="controls-row">
+      <span class="ctrl-label">Профилей:</span>
+      <select id="limit-ep">
+        <option value="5">5</option>
+        <option value="10">10</option>
+        <option value="25" selected>25</option>
+        <option value="50">50</option>
+        <option value="100">100</option>
+      </select>
+      <div class="skip-inline">
+        <span>Пропускать &gt;</span>
+        <input type="number" id="skip-followers-ep" value="10000" min="0" step="1000"/>
+        <span>подписчиков</span>
+      </div>
+    </div>
+    <button onclick="doSearchElitePlus()" id="elite-plus-btn"
+      style="width:100%;padding:12px;border:none;border-radius:var(--r);font-size:.88rem;font-weight:700;cursor:pointer;
+             background:linear-gradient(135deg,#be185d,#fb7185);color:#fff;
+             box-shadow:0 4px 18px rgba(251,113,133,.25);transition:all .22s">
+      💎 Элитный+ поиск
+    </button>
+  </div>
+
+  <!-- Фильтры Элитный+ -->
+  <div id="filter-panel-ep">
+    <div class="filter-row">
+      <span class="filter-label">Верификация</span>
+      <div class="filter-group">
+        <button class="f-btn active" onclick="setFilter('verified','all',this)">Все</button>
+        <button class="f-btn"        onclick="setFilter('verified','only',this)">✔ Верифицированные</button>
+        <button class="f-btn"        onclick="setFilter('verified','exclude',this)">Без верификации</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Приватность</span>
+      <div class="filter-group">
+        <button class="f-btn active" onclick="setFilter('privacy','all',this)">Все</button>
+        <button class="f-btn"        onclick="setFilter('privacy','private',this)">🔒 Приватные</button>
+        <button class="f-btn"        onclick="setFilter('privacy','public',this)">🌐 Открытые</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Пол</span>
+      <div class="filter-group">
+        <button class="f-btn active"  onclick="setFilter('gender','all',this)">Все</button>
+        <button class="f-btn female"  onclick="setFilter('gender','female',this)">♀ Девушки</button>
+        <button class="f-btn male"    onclick="setFilter('gender','male',this)">♂ Парни</button>
+        <button class="f-btn"         onclick="setFilter('gender','unknown',this)">? Неизвестно</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Коммерческие</span>
+      <div class="filter-group">
+        <button class="f-btn"        onclick="setFilter('commercial','all',this)">Все</button>
+        <button class="f-btn"        onclick="setFilter('commercial','only',this)">🏪 Только коммерческие</button>
+        <button class="f-btn active" onclick="setFilter('commercial','exclude',this)">🚫 Исключить</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Фото</span>
+      <div class="filter-group">
+        <button class="f-btn"        onclick="setFilter('hasPhotos','all',this)">Все</button>
+        <button class="f-btn active" onclick="setFilter('hasPhotos','only',this)">📷 Только с фото</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Страна</span>
+      <div class="filter-group">
+        <button class="f-btn active" onclick="toggleCountryFilter(false,this)">Все страны</button>
+        <button class="f-btn"        onclick="toggleCountryFilter(true,this)" id="country-btn-ep">📍 Только моя страна</button>
+      </div>
+    </div>
+    <div class="filter-row" style="align-items:center">
+      <span class="filter-label">Макс. подписчики</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <input type="number" min="0" step="1000" placeholder="Без ограничений"
+          style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+                 color:var(--text);padding:6px 10px;font-size:.8rem;width:160px;outline:none"
+          value="10000" oninput="filters.maxFollowers=parseInt(this.value)||0;applyFilters()"/>
+      </div>
+    </div>
+    <div id="filter-count-ep"></div>
+  </div>
+</div>
+
+<!-- ══ RESULTS (shared across sections) ══ -->
+<div class="results-wrap">
+  <!-- Target about banner (elite) -->
+  <div id="target-about-banner">
+    <span style="font-size:1.2rem">🌍</span>
+    <div class="tab-banner-text" id="target-about-text"></div>
+  </div>
+
+  <div id="profile-header">
+    <img id="ph-pic" src="" alt=""/>
+    <div>
+      <div class="ph-name"  id="ph-username"></div>
+      <div class="ph-sub"   id="ph-fullname"></div>
+      <div class="ph-stats" id="ph-stats"></div>
+    </div>
+    <div id="ph-private" style="margin-left:auto"></div>
+  </div>
+
+  <div id="filter-panel">
+    <div class="filter-row">
+      <span class="filter-label">Верификация</span>
+      <div class="filter-group">
+        <button class="f-btn active" onclick="setFilter('verified','all',this)">Все</button>
+        <button class="f-btn"        onclick="setFilter('verified','only',this)">✔ Верифицированные</button>
+        <button class="f-btn"        onclick="setFilter('verified','exclude',this)">Без верификации</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Приватность</span>
+      <div class="filter-group">
+        <button class="f-btn active" onclick="setFilter('privacy','all',this)">Все</button>
+        <button class="f-btn"        onclick="setFilter('privacy','private',this)">🔒 Приватные</button>
+        <button class="f-btn"        onclick="setFilter('privacy','public',this)">🌐 Открытые</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Пол</span>
+      <div class="filter-group">
+        <button class="f-btn active"  onclick="setFilter('gender','all',this)">Все</button>
+        <button class="f-btn female"  onclick="setFilter('gender','female',this)">♀ Девушки</button>
+        <button class="f-btn male"    onclick="setFilter('gender','male',this)">♂ Парни</button>
+        <button class="f-btn"         onclick="setFilter('gender','unknown',this)">? Неизвестно</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Коммерческие</span>
+      <div class="filter-group">
+        <button class="f-btn"        onclick="setFilter('commercial','all',this)">Все</button>
+        <button class="f-btn"        onclick="setFilter('commercial','only',this)">🏪 Только коммерческие</button>
+        <button class="f-btn active" onclick="setFilter('commercial','exclude',this)">🚫 Исключить</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Фото</span>
+      <div class="filter-group">
+        <button class="f-btn"        onclick="setFilter('hasPhotos','all',this)">Все</button>
+        <button class="f-btn active" onclick="setFilter('hasPhotos','only',this)">📷 Только с фото</button>
+      </div>
+    </div>
+    <div class="filter-row" id="country-filter-row-d">
+      <span class="filter-label">Страна</span>
+      <div class="filter-group">
+        <button class="f-btn active" onclick="toggleCountryFilter(false,this)">Все страны</button>
+        <button class="f-btn"        onclick="toggleCountryFilter(true,this)" id="country-btn-d">📍 Только моя страна</button>
+      </div>
+    </div>
+    <div class="filter-row" style="align-items:center">
+      <span class="filter-label">Макс. подписчики</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <input type="number" min="0" step="1000" placeholder="Без ограничений"
+          style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+                 color:var(--text);padding:6px 10px;font-size:.8rem;width:160px;outline:none"
+          value="10000" oninput="filters.maxFollowers=parseInt(this.value)||0;applyFilters()"/>
+      </div>
+    </div>
+    <div id="filter-count"></div>
+  </div>
+
+  <!-- Test data toolbar -->
+  <div id="test-toolbar" style="display:flex;gap:8px;margin-bottom:12px;align-items:center;flex-wrap:wrap">
+    <span style="font-size:.72rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.08em">Тест:</span>
+    <button id="btn-save-test" onclick="saveTestData()" disabled
+      style="padding:5px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);
+             color:var(--muted);font-size:.78rem;cursor:default;opacity:.45">
+      💾 Сохранить
+    </button>
+    <button id="btn-load-test" onclick="loadTestData()"
+      style="padding:5px 12px;border:1px solid rgba(91,156,246,.4);border-radius:8px;background:rgba(91,156,246,.08);
+             color:#93c5fd;font-size:.78rem;cursor:pointer">
+      📂 Загрузить
+    </button>
+    <span id="test-status" style="font-size:.75rem;color:var(--muted)"></span>
+    <span id="test-slots" style="font-size:.72rem;color:var(--muted);margin-left:4px"></span>
+  </div>
+
+  <div id="feed-alert"></div>
+  <div id="users-grid"></div>
+  <div id="swipe-view" style="display:none"></div>
+  <div id="pagination"><span id="page-info"></span></div>
+</div>
+
+<script>
+  // ── State ──
+  const state = {
+    userId: "", mode: "following",
+    limit: 25, isDeep: false, isElite: false, isElitePlus: false, allUsers: [],
+    activeSection: "basic", targetCountry: "",
+    swipeQueue: [], swipeIndex: 0, likedUsers: [],
+  };
+  const filters = { verified:"all", privacy:"all", gender:"all", commercial:"exclude", hasPhotos:"only", sameCountry:false, maxFollowers:10000 };
+
+  // per-tab cache: users + relevant state snapshot
+  const tabCache = {
+    "basic":       { users: [], targetCountry: "" },
+    "premium":     { users: [], targetCountry: "" },
+    "elite":       { users: [], targetCountry: "" },
+    "elite-plus":  { users: [], targetCountry: "" },
+  };
+
+  // ── Init ──
+  window.addEventListener("DOMContentLoaded", () => {
+    ["username-input","username-input-p"].forEach(id => {
+      document.getElementById(id).addEventListener("keydown", e => {
+        if (e.key === "Enter") doSearch(state.activeSection === "premium");
+      });
+    });
+    refreshSavedSlots();
+  });
+
+  // ── Section switching ──
+  function switchSection(name) {
+    // save current tab's data
+    if (tabCache[state.activeSection]) {
+      tabCache[state.activeSection].users         = state.allUsers;
+      tabCache[state.activeSection].targetCountry = state.targetCountry;
+    }
+
+    state.activeSection = name;
+    state.isDeep       = name === "premium";
+    state.isElite      = name === "elite";
+    state.isElitePlus  = name === "elite-plus";
+
+    // restore cached data for this tab
+    const cache = tabCache[name] || { users: [], targetCountry: "" };
+    state.allUsers      = cache.users;
+    state.targetCountry = cache.targetCountry;
+
+    document.querySelectorAll(".stab").forEach(t => t.classList.remove("active"));
+    document.querySelector(`.tab-${name}`).classList.add("active");
+    document.querySelectorAll(".section-panel").forEach(p => p.classList.remove("active"));
+    document.getElementById(`panel-${name}`).classList.add("active");
+
+    if (state.allUsers.length) {
+      applyFilters();
+    } else {
+      document.getElementById("users-grid").innerHTML = "";
+      document.getElementById("swipe-view").style.display = "none";
+      document.getElementById("pagination").style.display = "none";
+      ["filter-count","filter-count-elite","filter-count-ep"].forEach(id => {
+        document.getElementById(id).textContent = "";
+      });
+    }
+  }
+
+  // ── Mode selection ──
+  function selectMode(mode, tier) {
+    state.mode = mode;
+    ["b","p","e","ep"].forEach(t => {
+      ["following","followers","suggested"].forEach(m => {
+        const btn = document.getElementById(`btn-${m}-${t}`);
+        if (btn) btn.classList.toggle("active", m === mode);
+      });
+    });
+  }
+
+  // ── Search entry ──
+  async function doSearch(deep = false) {
+    const inputId  = deep ? "username-input-p" : "username-input";
+    const username = document.getElementById(inputId).value.trim();
+    const alertEl  = document.getElementById("search-alert");
+
+    if (!username) { showAlert(alertEl, "error", "Введите username или ссылку"); return; }
+
+    state.limit = parseInt(document.getElementById(deep ? "limit-premium" : "limit-basic").value, 10);
+
+    const searchBtn = document.getElementById("search-btn");
+    const deepBtn   = document.getElementById("deep-btn");
+    searchBtn.disabled = true;
+    deepBtn.disabled   = true;
+    (deep ? deepBtn : searchBtn).innerHTML = '<span class="spinner"></span>Ищем…';
+    clearAlert(alertEl);
+    hideResults();
+
+    try {
+      const r = await fetch("/api/resolve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username }),
+      });
+      const d = await r.json();
+      if (!r.ok) { showAlert(alertEl, "error", d.detail); return; }
+
+      state.userId = d.user_id;
+      document.getElementById("ph-pic").src              = d.pic || "";
+      document.getElementById("ph-username").textContent = "@" + d.username;
+      document.getElementById("ph-fullname").textContent = d.full_name || "";
+      document.getElementById("ph-stats").textContent    = [
+        d.followers != null ? fmt(d.followers) + " подписчиков" : "",
+        d.following  != null ? fmt(d.following)  + " подписок"  : "",
+      ].filter(Boolean).join(" · ");
+      document.getElementById("ph-private").innerHTML = d.is_private
+        ? '<span class="badge private">🔒 Закрытый</span>'
+        : '<span class="badge public">🌐 Открытый</span>';
+      document.getElementById("profile-header").style.display = "flex";
+
+      state.isDeep = deep;
+      if (deep)                            await loadDeepFeed();
+      else if (state.mode === "suggested") await loadSuggested();
+      else                                 await loadFeed();
+
+    } catch (e) {
+      showAlert(alertEl, "error", "Сетевая ошибка: " + e.message);
+    } finally {
+      searchBtn.disabled = false;
+      deepBtn.disabled   = false;
+      searchBtn.textContent = "Найти";
+      deepBtn.innerHTML     = "⚡ Глубокий поиск";
+    }
+  }
+
+  async function loadFeed() {
+    const alertEl = document.getElementById("feed-alert");
+    const grid    = document.getElementById("users-grid");
+    clearAlert(alertEl);
+    const label = state.mode === "following" ? "подписок" : "подписчиков";
+    grid.innerHTML = `<div style="text-align:center;padding:36px;color:var(--muted)"><span class="spinner spinner-dark"></span> Загружаем ${state.limit} ${label}…</div>`;
+    document.getElementById("pagination").style.display = "none";
+    try {
+      const r = await fetch("/api/feed", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ user_id:state.userId, mode:state.mode, page_id:"", limit:state.limit }),
+      });
+      const d = await r.json();
+      if (!r.ok) { grid.innerHTML=""; showAlert(alertEl,"error",d.detail); return; }
+      state.allUsers = d.users;
+      applyFilters();
+      document.getElementById("page-info").textContent = `Загружено: ${d.count} ${label}`;
+      document.getElementById("pagination").style.display = "flex";
+    } catch(e) { grid.innerHTML=""; showAlert(alertEl,"error","Сетевая ошибка: "+e.message); }
+  }
+
+  async function loadDeepFeed() {
+    const alertEl = document.getElementById("feed-alert");
+    const grid    = document.getElementById("users-grid");
+    clearAlert(alertEl);
+    const label = state.mode === "suggested" ? "похожих" : state.mode === "following" ? "подписок" : "подписчиков";
+    grid.innerHTML = `
+      <div style="text-align:center;padding:40px;color:var(--muted)">
+        <span class="spinner spinner-dark"></span>
+        <div style="margin-top:12px;font-size:.88rem;color:var(--text)">Глубокий поиск ${state.limit} ${label}…</div>
+        <div style="font-size:.74rem;margin-top:6px">Открываем каждый профиль — займёт немного времени</div>
+      </div>`;
+    document.getElementById("pagination").style.display = "none";
+    document.getElementById("filter-panel").style.display = "none";
+    try {
+      const r = await fetch("/api/deep-feed", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({
+          user_id: state.userId, mode: state.mode,
+          limit: state.limit,
+          skip_followers: parseInt(document.getElementById("skip-followers").value) || 0,
+        }),
+      });
+      const d = await r.json();
+      if (!r.ok) { grid.innerHTML=""; showAlert(alertEl,"error",d.detail); return; }
+      state.allUsers = d.users;
+      state.isDeep   = true;
+      document.getElementById("filter-panel").style.display = "block";
+      applyFilters();
+      document.getElementById("page-info").textContent = `⚡ Глубокий поиск: ${d.count} профилей`;
+      document.getElementById("pagination").style.display = "flex";
+    } catch(e) { grid.innerHTML=""; showAlert(alertEl,"error","Сетевая ошибка: "+e.message); }
+  }
+
+  async function loadSuggested() {
+    const alertEl = document.getElementById("feed-alert");
+    const grid    = document.getElementById("users-grid");
+    clearAlert(alertEl);
+    grid.innerHTML = `<div style="text-align:center;padding:36px;color:var(--muted)"><span class="spinner spinner-dark"></span> Загружаем похожие профили…</div>`;
+    document.getElementById("pagination").style.display = "none";
+    try {
+      const r = await fetch("/api/suggested", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ user_id:state.userId, limit:state.limit }),
+      });
+      const d = await r.json();
+      if (!r.ok) { grid.innerHTML=""; showAlert(alertEl,"error",d.detail); return; }
+      state.allUsers = d.users;
+      state.isDeep   = false;
+      applyFilters();
+      document.getElementById("page-info").textContent = `Найдено: ${d.count} похожих профилей`;
+      document.getElementById("pagination").style.display = "flex";
+    } catch(e) { grid.innerHTML=""; showAlert(alertEl,"error","Сетевая ошибка: "+e.message); }
+  }
+
+  function renderGrid(users) {
+    const grid = document.getElementById("users-grid");
+    grid.innerHTML = "";
+    if (!users.length) { grid.innerHTML=`<div class="alert info">Список пуст или аккаунт приватный</div>`; return; }
+    users.forEach((u, i) => {
+      const card = document.createElement("div");
+      card.className = "user-card";
+      const avatar = u.profile_pic
+        ? `<img src="${u.profile_pic}" alt="@${u.username}" loading="lazy">`
+        : `<div class="user-avatar">${(u.username?.[0]||"?").toUpperCase()}</div>`;
+      const g = u.gender || {};
+      const gEmoji = g.gender==="female"?"♀":g.gender==="male"?"♂":g.gender==="commercial"?"🏪":"?";
+      const gLabel = g.gender==="female"?"Девушка":g.gender==="male"?"Парень":g.gender==="commercial"?"Коммерческий":"Неизвестно";
+      const gClass = g.gender==="female"?"female":g.gender==="male"?"male":g.gender==="commercial"?"commercial":"unknown-g";
+      const conf   = g.confidence || 0;
+      card.innerHTML = `
+        ${avatar}
+        <div class="user-info">
+          <div class="user-name">@${u.username}</div>
+          <div class="user-full">${u.full_name || "—"}</div>
+          <div class="user-id">ID: ${u.id} · <a href="https://www.instagram.com/${u.username}/" target="_blank">instagram.com/${u.username}</a></div>
+          <div class="user-badges">
+            ${u.is_private?`<span class="badge private">🔒 Приватный</span>`:`<span class="badge public">🌐 Открытый</span>`}
+            ${u.is_verified?`<span class="badge verified">✔ Верифицирован</span>`:`<span class="badge unverified">Не верифицирован</span>`}
+            <span class="badge ${gClass}">${gEmoji} ${gLabel} ${conf}%</span>
+          </div>
+          <div class="confidence-bar-wrap"><div class="confidence-bar ${gClass}" style="width:${conf}%"></div></div>
+          ${g.reason?`<div style="font-size:.64rem;color:var(--muted);margin-top:3px">${g.reason}</div>`:""}
+        </div>
+        <div style="font-size:1.1rem;color:rgba(255,255,255,.1);font-weight:300;flex-shrink:0">${i+1}</div>`;
+      grid.appendChild(card);
+    });
+  }
+
+  function renderDeepGrid(users) {
+    const grid = document.getElementById("users-grid");
+    grid.innerHTML = "";
+    if (!users.length) { grid.innerHTML=`<div class="alert info">Список пуст или аккаунт приватный</div>`; return; }
+    const accTypeLabel = {1:"Личный",2:"Блогер",3:"Бизнес"};
+    users.forEach((u, i) => {
+      const card = document.createElement("div");
+      card.className = "user-card deep-card";
+      const avatar = u.profile_pic
+        ? `<img src="${u.profile_pic}" alt="@${u.username}" loading="lazy">`
+        : `<div class="user-avatar">${(u.username?.[0]||"?").toUpperCase()}</div>`;
+      const val = (v, tf) => {
+        if (v===null||v===undefined||v==="") return `<span class="deep-info-val empty">—</span>`;
+        return `<span class="deep-info-val">${tf?tf(v):v}</span>`;
+      };
+      const bool = v => `<span class="deep-info-val" style="color:${v?"#4ade80":"#f87171"}">${v?"true":"false"}</span>`;
+      const rows = [
+        ["hd_profile_pic",      u.profile_pic?`<span class="deep-info-val" style="color:#4ade80">✓ есть</span>`:`<span class="deep-info-val empty">—</span>`],
+        ["biography",           val(u.biography)],
+        ["city_name",           val(u.city_name)],
+        ["direct_messaging",    val(u.direct_messaging)],
+        ["is_private",          bool(u.is_private)],
+        ["is_verified",         bool(u.is_verified)],
+        ["is_business",         bool(u.is_business)],
+        ["follower_count",      val(u.follower_count, v=>v.toLocaleString())],
+        ["following_count",     val(u.following_count, v=>v.toLocaleString())],
+        ["media_count",         val(u.media_count)],
+        ["has_highlight_reels", u.has_highlight_reels
+          ? `<span class="deep-info-val" style="color:#fcd34d">✨ есть</span>`
+          : `<span class="deep-info-val" style="color:var(--muted)">○ нет</span>`],
+        ["account_type",        val(u.account_type, v=>`${v}${accTypeLabel[v]?` (${accTypeLabel[v]})`:""}`)],
+        ["country",             val(u.country)],
+        ["date",                val(u.account_date)],
+        ["former_usernames",    val(u.former_usernames)],
+      ];
+      const fullSkipBanner = (u.skip_reason==="verified"||u.skip_reason==="private")
+        ? `<div style="margin-top:10px;background:rgba(255,255,255,.025);border:1px solid var(--border2);border-radius:8px;padding:9px 13px;font-size:.75rem;color:var(--muted)">⏭ Скрапинг пропущен — ${u.skip_reason==="verified"?"верифицированный аккаунт ✔":"приватный аккаунт 🔒"}</div>`
+        : null;
+      const popularBadge = u.skip_reason==="followers"
+        ? `<div style="display:inline-flex;align-items:center;gap:5px;background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.18);border-radius:6px;padding:4px 10px;font-size:.7rem;color:#fbbf24;margin-top:8px">🔥 Популярный аккаунт · about не запрашивался</div>`
+        : "";
+      const infoBox = fullSkipBanner ?? `${popularBadge}<div class="deep-info-box" style="margin-top:8px">${rows.map(([k,v])=>`<div class="deep-info-row"><span class="deep-info-key">${k}</span>${v}</div>`).join("")}</div>`;
+      const photosBlock = (u.skip_reason==="verified"||u.skip_reason==="private") ? "" : `
+        <div id="dp-${i}" class="deep-photos" style="display:none"></div>
+        <button class="btn-photos" onclick="toggleDeepPhotos('dp-${i}',this,'${u.id}')">▼ Последние фото</button>`;
+      card.innerHTML = `
+        ${avatar}
+        <div class="user-info" style="flex:1">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <div class="user-name">@${u.username}${u.full_name?` <span style="font-weight:400;color:var(--muted)">· ${u.full_name}</span>`:""}</div>
+            <div style="font-size:1rem;color:rgba(255,255,255,.1);font-weight:300;flex-shrink:0">${i+1}</div>
+          </div>
+          <div class="user-id" style="margin-top:3px">ID: ${u.id} · <a href="https://www.instagram.com/${u.username}/" target="_blank">instagram.com/${u.username}</a></div>
+          ${infoBox}
+          ${photosBlock}
+        </div>`;
+      grid.appendChild(card);
+    });
+  }
+
+  async function toggleDeepPhotos(id, btn, userId) {
+    const el = document.getElementById(id);
+    if (el.style.display !== "none") { el.style.display="none"; btn.textContent="▼ Последние фото"; return; }
+    if (el.dataset.loaded === "true") { el.style.display="flex"; btn.textContent="▲ Скрыть фото"; return; }
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner spinner-dark"></span> Загружаем…';
+    try {
+      const r = await fetch("/api/user-photos", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ user_id:userId }),
+      });
+      const d = await r.json();
+      el.innerHTML = (!r.ok||!d.photos?.length)
+        ? `<span style="font-size:.73rem;color:var(--muted)">Фото не найдены</span>`
+        : d.photos.map(p=>`<img src="${p}" alt="" style="width:106px;height:106px;object-fit:cover;border-radius:10px;border:1px solid var(--border2)"/>`).join("");
+      el.dataset.loaded = "true";
+      el.style.display  = "flex";
+      btn.textContent   = "▲ Скрыть фото";
+    } catch { btn.textContent = "▼ Ошибка"; }
+    finally  { btn.disabled = false; }
+  }
+
+  function setFilter(key, val, btn) {
+    filters[key] = val;
+    btn.closest(".filter-group").querySelectorAll(".f-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    applyFilters();
+  }
+  function toggleCountryFilter(active, btn) {
+    filters.sameCountry = active;
+    btn.closest(".filter-group").querySelectorAll(".f-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    applyFilters();
+  }
+  function updateCountryFilterLabel() {
+    const c = state.targetCountry;
+    const label = c ? `📍 Только из ${c}` : `📍 Только моя страна`;
+    ["country-btn-e","country-btn-d","country-btn-ep"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = label;
+    });
+  }
+  function isCommercial(u) {
+    // commercial if gender classifier says so, OR elite vision AI says so
+    return (u.gender?.gender === "commercial") || (u.analysis?.is_account_commercial === true);
+  }
+  function resolveGender(u) {
+    // For elite profiles: prefer vision AI gender (more accurate, uses photos)
+    // Fall back to text classifier gender
+    const visionGender = u.analysis?.gender;
+    if (visionGender && visionGender !== "unknown") return visionGender;
+    return u.gender?.gender || "unknown";
+  }
+  // ── Test data save / load ──
+  const SECTION_LABELS = { "basic":"Обычный", "premium":"Премиум", "elite":"Элитный", "elite-plus":"Элитный+" };
+
+  async function refreshSavedSlots() {
+    try {
+      const r = await fetch("/api/saved-sections");
+      if (!r.ok) return;
+      const d = await r.json();
+      const el = document.getElementById("test-slots");
+      const parts = Object.entries(SECTION_LABELS).map(([key, label]) => {
+        if (d[key]) {
+          const dt = d[key].savedAt ? new Date(d[key].savedAt).toLocaleDateString("ru") : "?";
+          return `<span style="color:var(--text);opacity:.7">✅ ${label} (${dt})</span>`;
+        }
+        return `<span style="opacity:.3">○ ${label}</span>`;
+      });
+      el.innerHTML = parts.join('<span style="margin:0 4px;opacity:.3">·</span>');
+    } catch {}
+  }
+
+  async function saveTestData() {
+    if (!state.allUsers.length) return;
+    const status = document.getElementById("test-status");
+    const section = state.activeSection;
+    status.textContent = "Сохраняю…";
+    try {
+      const meta = {
+        savedAt: new Date().toISOString(),
+        count: state.allUsers.length,
+        mode: state.mode,
+        activeSection: section,
+        isDeep: state.isDeep,
+        isElite: state.isElite,
+        isElitePlus: state.isElitePlus,
+        targetCountry: state.targetCountry,
+        userId: state.userId,
+      };
+      const r = await fetch("/api/save-results", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ users: state.allUsers, meta, section }),
+      });
+      const d = await r.json();
+      status.textContent = `✅ Сохранено ${d.saved} профилей (${SECTION_LABELS[section]})`;
+      refreshSavedSlots();
+    } catch(e) {
+      status.textContent = "❌ Ошибка сохранения";
+    }
+  }
+
+  async function loadTestData() {
+    const status = document.getElementById("test-status");
+    const section = state.activeSection;
+    status.textContent = "Загружаю…";
+    try {
+      const r = await fetch(`/api/load-results/${section}`);
+      if (!r.ok) {
+        status.textContent = `❌ Нет данных для «${SECTION_LABELS[section]}»`;
+        return;
+      }
+      const d = await r.json();
+      if (d.meta) {
+        state.mode          = d.meta.mode          || state.mode;
+        state.isDeep        = d.meta.isDeep        ?? false;
+        state.isElite       = d.meta.isElite       ?? false;
+        state.isElitePlus   = d.meta.isElitePlus   ?? false;
+        state.targetCountry = d.meta.targetCountry || "";
+        state.userId        = d.meta.userId        || "";
+      }
+      state.allUsers = d.users || [];
+      // also store in tab cache so switching works
+      if (tabCache[section]) {
+        tabCache[section].users         = state.allUsers;
+        tabCache[section].targetCountry = state.targetCountry;
+      }
+      const dt = d.meta?.savedAt ? new Date(d.meta.savedAt).toLocaleString("ru") : "";
+      status.textContent = `📂 Загружено ${state.allUsers.length} профилей · ${dt}`;
+      applyFilters();
+    } catch(e) {
+      status.textContent = "❌ Ошибка загрузки";
+    }
+  }
+
+  function applyFilters() {
+    const filtered = state.allUsers.filter(u => {
+      // verified
+      if (filters.verified==="only"    && !u.is_verified) return false;
+      if (filters.verified==="exclude" &&  u.is_verified) return false;
+      // privacy
+      if (filters.privacy==="private"  && !u.is_private)  return false;
+      if (filters.privacy==="public"   &&  u.is_private)  return false;
+      // same country as target
+      if (filters.sameCountry && state.targetCountry) {
+        const uCountry = (u.country || "").trim().toLowerCase();
+        if (!uCountry || uCountry !== state.targetCountry.trim().toLowerCase()) return false;
+      }
+      // photos — only meaningful for deep/elite where we have actual photo data
+      if (filters.hasPhotos === "only" && (state.isDeep || state.isElite || state.isElitePlus)) {
+        const hasPic = (u.photos && u.photos.length > 0) || (u.media_count != null && u.media_count > 0);
+        if (!hasPic) return false;
+      }
+      // commercial (separate from gender)
+      const comm = isCommercial(u);
+      if (filters.commercial==="exclude" && comm)  return false;
+      if (filters.commercial==="only"    && !comm) return false;
+      // gender — use vision AI result for elite, text classifier for others
+      if (filters.gender !== "all") {
+        const g = resolveGender(u);
+        if (g === "commercial") return false;
+        if (g !== filters.gender) return false;
+      }
+      // max followers
+      if (filters.maxFollowers > 0) {
+        const fc = u.follower_count ?? u.followers ?? 0;
+        if (fc > filters.maxFollowers) return false;
+      }
+      return true;
+    });
+    const countText = `Показано: ${filtered.length} из ${state.allUsers.length}`;
+    document.getElementById("filter-count").textContent = countText;
+    document.getElementById("filter-count-elite").textContent = countText;
+    document.getElementById("filter-count-ep").textContent = countText;
+    const saveBtn = document.getElementById("btn-save-test");
+    if (state.allUsers.length) {
+      saveBtn.disabled = false;
+      saveBtn.style.opacity = "1";
+      saveBtn.style.cursor = "pointer";
+      saveBtn.style.color = "var(--text)";
+    }
+    if (state.isElitePlus) { initSwipeQueue(filtered); }
+    else if (state.isElite)    renderEliteGrid(filtered);
+    else if (state.isDeep) renderDeepGrid(filtered);
+    else                   renderGrid(filtered);
+  }
+  // ── Elite search ──
+  async function doSearchElite() {
+    const username = document.getElementById("username-input-e").value.trim();
+    const alertEl  = document.getElementById("search-alert");
+
+    if (!username) { showAlert(alertEl, "error", "Введите username или ссылку"); return; }
+
+    state.limit = parseInt(document.getElementById("limit-elite").value, 10);
+
+    const btn = document.getElementById("elite-btn");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Ищем…';
+    clearAlert(alertEl);
+    hideResults();
+
+    try {
+      const r = await fetch("/api/resolve", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ username }),
+      });
+      const d = await r.json();
+      if (!r.ok) { showAlert(alertEl, "error", d.detail); return; }
+
+      state.userId = d.user_id;
+      document.getElementById("ph-pic").src              = d.pic || "";
+      document.getElementById("ph-username").textContent = "@" + d.username;
+      document.getElementById("ph-fullname").textContent = d.full_name || "";
+      document.getElementById("ph-stats").textContent    = [
+        d.followers != null ? fmt(d.followers) + " подписчиков" : "",
+        d.following  != null ? fmt(d.following)  + " подписок"  : "",
+      ].filter(Boolean).join(" · ");
+      document.getElementById("ph-private").innerHTML = d.is_private
+        ? '<span class="badge private">🔒 Закрытый</span>'
+        : '<span class="badge public">🌐 Открытый</span>';
+      document.getElementById("profile-header").style.display = "flex";
+
+      state.isDeep = false;
+      state.isElite = true;
+      await loadEliteFeed();
+    } catch(e) {
+      showAlert(alertEl, "error", "Сетевая ошибка: " + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = "👑 Элитный поиск";
+    }
+  }
+
+  async function loadEliteFeed() {
+    const alertEl = document.getElementById("feed-alert");
+    const grid    = document.getElementById("users-grid");
+    clearAlert(alertEl);
+    const label = state.mode === "suggested" ? "похожих" : state.mode === "following" ? "подписок" : "подписчиков";
+    grid.innerHTML = `
+      <div style="text-align:center;padding:44px;color:var(--muted)">
+        <span class="spinner spinner-dark"></span>
+        <div style="margin-top:14px;font-size:.9rem;color:var(--text)">👑 Элитный поиск ${state.limit} ${label}…</div>
+        <div style="font-size:.74rem;margin-top:7px">Получаем локацию, профили, about и фото — подождите</div>
+      </div>`;
+    document.getElementById("pagination").style.display = "none";
+    document.getElementById("target-about-banner").style.display = "none";
+
+    try {
+      const r = await fetch("/api/elite-feed", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({
+          user_id: state.userId, mode: state.mode,
+          limit: state.limit,
+          skip_followers: parseInt(document.getElementById("skip-followers-e").value) || 0,
+        }),
+      });
+      const d = await r.json();
+      if (!r.ok) { grid.innerHTML=""; showAlert(alertEl,"error",d.detail); return; }
+
+      state.allUsers = d.users;
+      state.isElite  = true;
+
+      // show target about banner + save target country
+      if (d.target_about && Object.keys(d.target_about).length) {
+        const ta = d.target_about;
+        state.targetCountry = ta.country || "";
+        const parts = [
+          ta.country   ? `🌍 <strong>${ta.country}</strong>` : null,
+          ta.date      ? `📅 Регистрация: <strong>${ta.date}</strong>` : null,
+        ].filter(Boolean).join("  ·  ");
+        if (parts) {
+          document.getElementById("target-about-text").innerHTML = `Данные аккаунта: ${parts}`;
+          document.getElementById("target-about-banner").style.display = "flex";
+        }
+      }
+      updateCountryFilterLabel();
+
+      applyFilters();
+      document.getElementById("page-info").textContent = `👑 Элитный поиск: ${d.count} профилей`;
+      document.getElementById("pagination").style.display = "flex";
+    } catch(e) {
+      grid.innerHTML="";
+      showAlert(alertEl,"error","Сетевая ошибка: "+e.message);
+    }
+  }
+
+  function renderEliteGrid(users) {
+    const grid = document.getElementById("users-grid");
+    grid.innerHTML = "";
+    if (!users.length) { grid.innerHTML=`<div class="alert info">Список пуст или аккаунт приватный</div>`; return; }
+
+    const accTypeLabel = {1:"Личный",2:"Блогер",3:"Бизнес"};
+
+    users.forEach((u, i) => {
+      const card = document.createElement("div");
+      card.className = "elite-card";
+
+      const avatar = u.profile_pic
+        ? `<img src="${u.profile_pic}" alt="@${u.username}" loading="lazy">`
+        : `<div class="elite-avatar">${(u.username?.[0]||"?").toUpperCase()}</div>`;
+
+      // skip banner
+      if (u.skip_reason === "verified" || u.skip_reason === "private") {
+        card.innerHTML = `
+          <div class="elite-card-top">
+            ${avatar}
+            <div class="elite-meta">
+              <div class="elite-username">@${u.username}${u.full_name?` <span style="font-weight:400;color:var(--muted)">· ${u.full_name}</span>`:""}</div>
+              <a class="elite-link" href="https://www.instagram.com/${u.username}/" target="_blank">instagram.com/${u.username}</a>
+              <div class="elite-skip">⏭ Скрапинг пропущен — ${u.skip_reason==="verified"?"верифицированный аккаунт ✔":"приватный аккаунт 🔒"}</div>
+            </div>
+          </div>`;
+        grid.appendChild(card);
+        return;
+      }
+
+      // popular badge (no about)
+      const popularBadge = u.skip_reason === "followers"
+        ? `<div class="elite-popular">🔥 Популярный аккаунт · about не запрашивался</div>` : "";
+
+      // bio
+      const bioBlock = u.biography
+        ? `<div class="elite-bio">${u.biography}</div>` : "";
+
+      // about chips
+      const chips = [
+        u.country        ? `<span class="elite-chip gold">🌍 ${u.country}</span>` : "",
+        u.account_date   ? `<span class="elite-chip">📅 ${u.account_date}</span>` : "",
+        u.city_name      ? `<span class="elite-chip">📍 ${u.city_name}</span>` : "",
+        u.follower_count != null ? `<span class="elite-chip">👥 ${u.follower_count.toLocaleString()}</span>` : "",
+        u.media_count    != null ? `<span class="elite-chip">🖼 ${u.media_count} постов</span>` : "",
+        u.is_business    ? `<span class="elite-chip">🏢 Бизнес</span>` : "",
+        u.former_usernames && u.former_usernames !== "0" ? `<span class="elite-chip">🔄 ${u.former_usernames}</span>` : "",
+        u.has_highlight_reels ? `<span class="elite-chip" style="border-color:rgba(251,191,36,.25);color:#fcd34d">✨ Хайлайты</span>` : `<span class="elite-chip" style="color:var(--muted);opacity:.6">○ Нет хайлайтов</span>`,
+      ].filter(Boolean).join("");
+
+      // photos
+      let photosHtml = "";
+      if (u.photos && u.photos.length) {
+        photosHtml = `<div class="elite-photos">${u.photos.map(p=>`<img src="${p}" alt="" loading="lazy"/>`).join("")}</div>`;
+      } else {
+        photosHtml = `<div style="margin-top:10px;font-size:.74rem;color:var(--muted)">📭 Нет фото</div>`;
+      }
+
+      // ── AI analysis block ──
+      let analysisHtml = "";
+      const a = u.analysis || {};
+      if (Object.keys(a).length) {
+        const aChips = [
+          a.gender        ? `<span class="elite-chip gold">${a.gender==="female"?"♀":"♂"} ${a.gender}</span>` : "",
+          a.age_apr       ? `<span class="elite-chip gold">🎂 ~${a.age_apr} лет</span>` : "",
+          a.hair_color    ? `<span class="elite-chip">💇 ${a.hair_color}</span>` : "",
+          a.eyes_color    ? `<span class="elite-chip">👁 ${a.eyes_color}</span>` : "",
+          a.figure_type   ? `<span class="elite-chip">📐 ${a.figure_type}</span>` : "",
+          a.is_account_commercial ? `<span class="elite-chip" style="border-color:rgba(239,68,68,.3);color:#fca5a5">🏪 коммерческий</span>` : "",
+        ].filter(Boolean).join("");
+
+        const interests = (a.possible_interest || []).map(t=>`<span class="elite-chip">${t}</span>`).join("");
+        const langs     = (a.account_languages || []).map(l=>`<span class="elite-chip">🌐 ${l}</span>`).join("");
+
+        analysisHtml = `
+          <div style="margin-top:10px;padding:10px 12px;background:rgba(157,113,255,.05);border:1px solid rgba(157,113,255,.18);border-radius:10px">
+            <div style="font-size:.62rem;font-weight:700;color:var(--purple);text-transform:uppercase;letter-spacing:.09em;margin-bottom:7px">🤖 AI-анализ</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">${aChips}${interests}${langs}</div>
+          </div>`;
+      }
+
+      card.innerHTML = `
+        <div class="elite-card-top">
+          ${avatar}
+          <div class="elite-meta">
+            <div class="elite-username">
+              @${u.username}
+              ${u.full_name?`<span style="font-weight:400;color:var(--muted)"> · ${u.full_name}</span>`:""}
+              <span style="float:right;font-size:.88rem;color:rgba(255,255,255,.1)">${i+1}</span>
+            </div>
+            <a class="elite-link" href="https://www.instagram.com/${u.username}/" target="_blank">instagram.com/${u.username}</a>
+            ${popularBadge}
+          </div>
+        </div>
+        ${bioBlock}
+        ${chips ? `<div class="elite-about-row">${chips}</div>` : ""}
+        ${photosHtml}
+        ${analysisHtml}`;
+      grid.appendChild(card);
+    });
+  }
+
+  // ══════════════════════════════════════════════════════
+  //  ЭЛИТНЫЙ+ — Тиндер-свайп
+  // ══════════════════════════════════════════════════════
+
+  async function doSearchElitePlus() {
+    const username = document.getElementById("username-input-ep").value.trim();
+    const alertEl  = document.getElementById("search-alert");
+
+    if (!username) { showAlert(alertEl,"error","Введите username или ссылку"); return; }
+
+    state.limit = parseInt(document.getElementById("limit-ep").value, 10);
+
+    const btn = document.getElementById("elite-plus-btn");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Ищем…';
+    clearAlert(alertEl);
+    hideResults();
+
+    try {
+      const r = await fetch("/api/resolve", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ username }),
+      });
+      const d = await r.json();
+      if (!r.ok) { showAlert(alertEl,"error",d.detail); return; }
+
+      state.userId = d.user_id;
+      document.getElementById("ph-pic").src              = d.pic || "";
+      document.getElementById("ph-username").textContent = "@" + d.username;
+      document.getElementById("ph-fullname").textContent = d.full_name || "";
+      document.getElementById("ph-stats").textContent    = [
+        d.followers != null ? fmt(d.followers) + " подписчиков" : "",
+        d.following  != null ? fmt(d.following)  + " подписок"  : "",
+      ].filter(Boolean).join(" · ");
+      document.getElementById("ph-private").innerHTML = d.is_private
+        ? '<span class="badge private">🔒 Закрытый</span>'
+        : '<span class="badge public">🌐 Открытый</span>';
+      document.getElementById("profile-header").style.display = "flex";
+
+      state.isDeep = false;
+      state.isElite = false;
+      await loadElitePlusFeed();
+    } catch(e) {
+      showAlert(alertEl,"error","Сетевая ошибка: "+e.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = "💎 Элитный+ поиск";
+    }
+  }
+
+  async function loadElitePlusFeed() {
+    const alertEl = document.getElementById("feed-alert");
+    const grid    = document.getElementById("users-grid");
+    const swipeEl = document.getElementById("swipe-view");
+    clearAlert(alertEl);
+    grid.innerHTML = "";
+    swipeEl.style.display = "none";
+    swipeEl.innerHTML = "";
+    document.getElementById("pagination").style.display = "none";
+    document.getElementById("target-about-banner").style.display = "none";
+    swipeEl.style.display = "block";
+    swipeEl.innerHTML = `<div style="text-align:center;padding:60px 20px;color:var(--muted)">
+      <span class="spinner spinner-dark"></span>
+      <div style="margin-top:14px;font-size:.9rem;color:var(--text)">💎 Элитный+ поиск…</div>
+      <div style="font-size:.74rem;margin-top:7px">Получаем профили, фото и AI-анализ</div>
+    </div>`;
+    try {
+      const r = await fetch("/api/elite-feed", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({
+          user_id: state.userId, mode: state.mode,
+          limit: state.limit,
+          skip_followers: parseInt(document.getElementById("skip-followers-ep").value) || 0,
+        }),
+      });
+      const d = await r.json();
+      if (!r.ok) { swipeEl.innerHTML=""; showAlert(alertEl,"error",d.detail); return; }
+      state.allUsers   = d.users;
+      state.isElite    = false;
+      state.isElitePlus = true;
+      if (d.target_about?.country) {
+        state.targetCountry = d.target_about.country;
+        updateCountryFilterLabel();
+      }
+      applyFilters();
+    } catch(e) {
+      swipeEl.innerHTML = "";
+      showAlert(alertEl,"error","Сетевая ошибка: "+e.message);
+    }
+  }
+
+  // ══════════════════════════════════════════════════════
+  //  SWIPE ENGINE  — pre-render all cards, never rebuild
+  // ══════════════════════════════════════════════════════
+  let swipeDrag = null;
+
+  function initSwipeQueue(users) {
+    state.swipeQueue = users;
+    state.swipeIndex = 0;
+    state.likedUsers = [];
+    buildSwipeUI();
+  }
+
+  // Build UI once. All cards are in DOM from the start.
+  function buildSwipeUI() {
+    const el = document.getElementById("swipe-view");
+    el.style.display = "block";
+    el.innerHTML = "";
+
+    const q = state.swipeQueue;
+    if (!q.length) { showSwipeDone(); return; }
+
+    const wrap = document.createElement("div");
+    wrap.className = "swipe-wrap";
+
+    const counter = document.createElement("div");
+    counter.className = "swipe-counter";
+    counter.id = "swipe-counter";
+    wrap.appendChild(counter);
+
+    const stack = document.createElement("div");
+    stack.className = "swipe-stack";
+    stack.id = "swipe-stack";
+
+    // Render all cards in REVERSE order so first card = last child = on top
+    [...q].reverse().forEach(u => {
+      const card = buildSwipeCard(u);
+      card.style.transition = "none"; // no transition until after first paint
+      stack.appendChild(card);
+    });
+    wrap.appendChild(stack);
+
+    const actions = document.createElement("div");
+    actions.className = "swipe-actions";
+    actions.innerHTML = `
+      <button class="swipe-btn nope" onclick="doSwipe('left')"  title="Пропустить (←)">✕</button>
+      <button class="swipe-btn undo" onclick="undoSwipe()"      title="Отмена">↩</button>
+      <button class="swipe-btn like" onclick="doSwipe('right')" title="Нравится (→)">♥</button>`;
+    wrap.appendChild(actions);
+
+    el.appendChild(wrap);
+
+    // Let browser paint, then apply stack layout + drag
+    requestAnimationFrame(() => {
+      updateStackLayout();
+      setupKeyboard();
+    });
+  }
+
+  // Update visual stack positions and drag handler based on current swipeIndex
+  function updateStackLayout() {
+    const q = state.swipeQueue;
+
+    // update counter
+    const counter = document.getElementById("swipe-counter");
+    if (counter) {
+      if (state.swipeIndex >= q.length) { showSwipeDone(); return; }
+      counter.textContent = `${state.swipeIndex + 1} / ${q.length}`;
+    }
+
+    const stack = document.getElementById("swipe-stack");
+    if (!stack) return;
+
+    // All non-flown cards, ordered: last child = top (index 0 from top)
+    const visible = Array.from(stack.children).filter(
+      c => !c.classList.contains("fly-left") && !c.classList.contains("fly-right")
+    );
+
+    visible.forEach((card, i) => {
+      const fromTop = visible.length - 1 - i; // 0 = active, 1 = next, 2 = further
+      card.style.zIndex = visible.length - fromTop;
+      card.style.pointerEvents = fromTop === 0 ? "auto" : "none";
+      card.style.cursor        = fromTop === 0 ? "grab" : "default";
+
+      // hide content of ghost cards — prevents bleed through rounded corners
+      card.querySelectorAll(".swipe-top, .swipe-carousel").forEach(el => {
+        el.style.visibility = fromTop === 0 ? "visible" : "hidden";
+      });
+
+      if (fromTop === 0) {
+        card.style.transition = "";
+        card.style.transform  = "";
+      } else {
+        card.style.transition = "transform .3s ease";
+        card.style.transform  =
+          fromTop === 1 ? "scale(.95) translateY(14px)" :
+          fromTop === 2 ? "scale(.90) translateY(28px)" :
+                          "scale(.86) translateY(40px)";
+      }
+    });
+
+    // attach drag to the topmost visible card
+    const topCard = visible[visible.length - 1];
+    if (topCard && !topCard._dragReady) {
+      topCard._dragReady = true;
+      topCard.addEventListener("pointerdown", onDragStart);
+    }
+  }
+
+  function buildSwipeCard(u) {
+    const card = document.createElement("div");
+    card.className = "swipe-card-el";
+    card.dataset.uid = u.id;
+
+    const avatarHtml = u.profile_pic
+      ? `<img class="swipe-avatar" src="${u.profile_pic}" draggable="false" alt=""/>`
+      : `<div class="swipe-avatar-placeholder">👤</div>`;
+
+    const a = u.analysis || {};
+    const g = resolveGender(u);
+    const chips = [
+      g === "female" ? `<span class="swipe-chip rose">♀ Девушка</span>` :
+      g === "male"   ? `<span class="swipe-chip" style="border-color:rgba(59,130,246,.3);color:#93c5fd;background:rgba(59,130,246,.07)">♂ Парень</span>` : "",
+      a.age_apr    ? `<span class="swipe-chip gold">🎂 ~${a.age_apr}</span>` : "",
+      u.country    ? `<span class="swipe-chip gold">🌍 ${u.country}</span>` : "",
+      u.city_name  ? `<span class="swipe-chip">📍 ${u.city_name}</span>` : "",
+      a.hair_color ? `<span class="swipe-chip">💇 ${a.hair_color}</span>` : "",
+      u.is_business ? `<span class="swipe-chip">🏢 Бизнес</span>` : "",
+      u.media_count != null ? `<span class="swipe-chip">🖼 ${u.media_count} постов</span>` : "",
+      u.has_highlight_reels ? `<span class="swipe-chip" style="color:#fcd34d;border-color:rgba(252,211,77,.25)">✨ Хайлайты</span>` : "",
+    ].filter(Boolean).join("");
+
+    const bio = u.biography ? `<div class="swipe-bio">${u.biography}</div>` : "";
+
+    const photos = u.photos || [];
+    let carouselHtml;
+    if (!photos.length) {
+      carouselHtml = `<div class="swipe-carousel"><div class="swipe-carousel-empty">📭 Нет фото</div></div>`;
+    } else {
+      const imgs = photos.map(p => `<img src="${p}" draggable="false" alt=""/>`).join("");
+      const dots = photos.length > 1
+        ? `<div class="swipe-carousel-dots">${photos.map((_,i) => `<div class="swipe-dot${i===0?" active":""}"></div>`).join("")}</div>`
+        : "";
+      const btns = photos.length > 1
+        ? `<button class="swipe-carousel-btn prev" onclick="event.stopPropagation();carouselStep(this,-1)">‹</button>
+           <button class="swipe-carousel-btn next" onclick="event.stopPropagation();carouselStep(this,1)">›</button>`
+        : "";
+      carouselHtml = `<div class="swipe-carousel" data-idx="0">
+        <div class="swipe-carousel-track">${imgs}</div>${btns}${dots}</div>`;
+    }
+
+    card.innerHTML = `
+      <div class="swipe-overlay like">ЛАЙК</div>
+      <div class="swipe-overlay nope">НОПЕ</div>
+      <div class="swipe-top">
+        ${avatarHtml}
+        <div class="swipe-info">
+          <div class="swipe-name">${u.full_name || u.username}</div>
+          <div class="swipe-username">@${u.username}
+            <a href="https://www.instagram.com/${u.username}/" target="_blank"
+               style="color:var(--muted);text-decoration:none;margin-left:6px">↗</a>
+          </div>
+          ${chips ? `<div class="swipe-chips">${chips}</div>` : ""}
+          ${bio}
+        </div>
+      </div>
+      ${carouselHtml}`;
+    return card;
+  }
+
+  function carouselStep(btn, dir) {
+    const carousel = btn.closest(".swipe-carousel");
+    const track    = carousel.querySelector(".swipe-carousel-track");
+    const total    = track.children.length;
+    let idx = (parseInt(carousel.dataset.idx || "0") + dir + total) % total;
+    carousel.dataset.idx = idx;
+    track.style.transform = `translateX(-${idx * 100}%)`;
+    carousel.querySelectorAll(".swipe-dot").forEach((d,i) => d.classList.toggle("active", i === idx));
+  }
+
+  // ── Drag ──
+  function onDragStart(e) {
+    if (e.button === 2 || e.target.closest(".swipe-carousel-btn, a")) return;
+    const card = e.currentTarget;
+    card.setPointerCapture(e.pointerId);
+    swipeDrag = { startX: e.clientX, startY: e.clientY, card };
+    card.addEventListener("pointermove",   onDragMove);
+    card.addEventListener("pointerup",     onDragEnd);
+    card.addEventListener("pointercancel", onDragEnd);
+    card.style.transition = "none";
+  }
+
+  function onDragMove(e) {
+    if (!swipeDrag) return;
+    const dx  = e.clientX - swipeDrag.startX;
+    const dy  = e.clientY - swipeDrag.startY;
+    swipeDrag.card.style.transform = `translate(${dx}px,${dy * 0.25}px) rotate(${dx * 0.07}deg)`;
+    const t = Math.min(Math.abs(dx) / 80, 1);
+    swipeDrag.card.querySelector(".swipe-overlay.like").style.opacity = dx > 0 ? t : 0;
+    swipeDrag.card.querySelector(".swipe-overlay.nope").style.opacity = dx < 0 ? t : 0;
+  }
+
+  function onDragEnd(e) {
+    if (!swipeDrag) return;
+    const dx   = e.clientX - swipeDrag.startX;
+    const card = swipeDrag.card;
+    card.removeEventListener("pointermove",   onDragMove);
+    card.removeEventListener("pointerup",     onDragEnd);
+    card.removeEventListener("pointercancel", onDragEnd);
+    swipeDrag = null;
+
+    if (Math.abs(dx) > 90) {
+      commitSwipe(card, dx > 0 ? "right" : "left");
+    } else {
+      // snap back
+      card.style.transition = "transform .3s cubic-bezier(.25,1.5,.5,1)";
+      card.style.transform  = "";
+      card.querySelector(".swipe-overlay.like").style.opacity = 0;
+      card.querySelector(".swipe-overlay.nope").style.opacity = 0;
+      card.addEventListener("transitionend", () => { card.style.transition = ""; }, { once: true });
+    }
+  }
+
+  // ── Swipe actions ──
+  function doSwipe(dir) {
+    const stack = document.getElementById("swipe-stack");
+    if (!stack) return;
+    const visible = Array.from(stack.children).filter(
+      c => !c.classList.contains("fly-left") && !c.classList.contains("fly-right")
+    );
+    const top = visible[visible.length - 1];
+    if (!top) return;
+    commitSwipe(top, dir);
+  }
+
+  function commitSwipe(card, dir) {
+    // record like
+    const u = state.swipeQueue[state.swipeIndex];
+    if (dir === "right" && u) state.likedUsers.push(u);
+    state.swipeIndex++;
+
+    // fly animation
+    card.style.transition = "";
+    void card.offsetWidth; // force reflow so transition applies cleanly
+    card.style.transition = "transform .42s ease, opacity .42s ease";
+    card.style.transform  = dir === "right"
+      ? "translateX(160%) rotate(22deg)"
+      : "translateX(-160%) rotate(-22deg)";
+    card.style.opacity    = "0";
+    card.querySelector(".swipe-overlay.like").style.opacity = 0;
+    card.querySelector(".swipe-overlay.nope").style.opacity = 0;
+
+    // after animation: remove card, update layout
+    card.addEventListener("transitionend", () => {
+      card.remove();
+      updateStackLayout();
+    }, { once: true });
+  }
+
+  function undoSwipe() {
+    if (state.swipeIndex === 0) return;
+    state.swipeIndex--;
+    const undone = state.swipeQueue[state.swipeIndex];
+    if (undone) state.likedUsers = state.likedUsers.filter(u => u.id !== undone.id);
+    // Rebuild from scratch (undo only at rest, no animation needed)
+    buildSwipeUI();
+  }
+
+  function showSwipeDone() {
+    const el = document.getElementById("swipe-view");
+    const liked = state.likedUsers;
+
+    let likedHtml = "";
+    if (liked.length) {
+      likedHtml = liked.map(u => {
+        const a   = u.analysis || {};
+        const g   = resolveGender(u);
+        const pic = u.profile_pic
+          ? `<img src="${u.profile_pic}" style="width:54px;height:54px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid rgba(251,113,133,.35)" alt=""/>`
+          : `<div style="width:54px;height:54px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0">👤</div>`;
+        const chips = [
+          g === "female" ? `<span class="swipe-chip rose">♀</span>` :
+          g === "male"   ? `<span class="swipe-chip" style="border-color:rgba(59,130,246,.3);color:#93c5fd">♂</span>` : "",
+          a.age_apr   ? `<span class="swipe-chip gold">🎂 ~${a.age_apr}</span>` : "",
+          u.country   ? `<span class="swipe-chip gold">🌍 ${u.country}</span>` : "",
+          u.city_name ? `<span class="swipe-chip">📍 ${u.city_name}</span>` : "",
+        ].filter(Boolean).join("");
+        const photos = (u.photos||[]).slice(0,4).map(p =>
+          `<img src="${p}" style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--border2);flex-shrink:0" alt=""/>`
+        ).join("");
+        return `
+          <div style="background:var(--bg2);border:1px solid rgba(251,113,133,.18);border-radius:16px;padding:14px 16px;animation:fadeUp .2s ease">
+            <div style="display:flex;gap:12px;align-items:flex-start">
+              ${pic}
+              <div style="flex:1;min-width:0">
+                <div style="font-weight:700;font-size:.95rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                  ${u.full_name || u.username}
+                </div>
+                <a href="https://www.instagram.com/${u.username}/" target="_blank"
+                   style="font-size:.72rem;color:var(--muted);text-decoration:none">@${u.username} ↗</a>
+                ${chips ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">${chips}</div>` : ""}
+                ${u.biography ? `<div style="font-size:.71rem;color:var(--muted);margin-top:5px;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${u.biography}</div>` : ""}
+              </div>
+            </div>
+            ${photos ? `<div style="display:flex;gap:6px;margin-top:10px;overflow-x:auto;padding-bottom:2px">${photos}</div>` : ""}
+          </div>`;
+      }).join("");
+    }
+
+    el.innerHTML = `
+      <div class="swipe-done">
+        <div class="swipe-done-icon">🎉</div>
+        <div class="swipe-done-title">Список закончился</div>
+        <div class="swipe-done-sub">
+          Просмотрено: ${state.swipeQueue.length} профилей ·
+          Понравилось: <span style="color:var(--rose);font-weight:700">${liked.length}</span>
+        </div>
+      </div>
+      ${liked.length ? `
+        <div style="margin-top:6px;margin-bottom:8px;font-size:.72rem;font-weight:700;color:var(--rose);text-transform:uppercase;letter-spacing:.08em;text-align:center">
+          ♥ Понравившиеся профили
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;max-width:520px;margin:0 auto;padding-bottom:40px">
+          ${likedHtml}
+        </div>` : ""}`;
+  }
+
+  let swipeKeySetup = false;
+  function setupKeyboard() {
+    if (swipeKeySetup) return;
+    swipeKeySetup = true;
+    document.addEventListener("keydown", e => {
+      if (!state.isElitePlus) return;
+      if (e.key === "ArrowLeft")  doSwipe("left");
+      if (e.key === "ArrowRight") doSwipe("right");
+    });
+  }
+
+  function hideResults() {
+    document.getElementById("profile-header").style.display         = "none";
+    document.getElementById("filter-panel").style.display           = "none";
+    document.getElementById("users-grid").innerHTML                  = "";
+    document.getElementById("pagination").style.display              = "none";
+    document.getElementById("target-about-banner").style.display     = "none";
+    clearAlert(document.getElementById("feed-alert"));
+    document.getElementById("swipe-view").style.display = "none";
+    document.getElementById("swipe-view").innerHTML = "";
+    state.allUsers = [];
+    state.isDeep   = false;
+    state.isElite  = false;
+    state.isElitePlus = false;
+    state.swipeQueue = []; state.swipeIndex = 0; state.likedUsers = [];
+    state.targetCountry = "";
+    updateCountryFilterLabel();
+  }
+  function fmt(n) {
+    if (n>=1e6) return (n/1e6).toFixed(1)+"M";
+    if (n>=1e3) return (n/1e3).toFixed(1)+"K";
+    return String(n);
+  }
+  function showAlert(el, type, msg) { el.innerHTML=`<div class="alert ${type}">${msg}</div>`; }
+  function clearAlert(el) { el.innerHTML=""; }
+</script>
+</body>
+</html>
